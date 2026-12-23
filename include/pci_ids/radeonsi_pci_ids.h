@@ -157,3 +157,6 @@ CHIPSET(0x67B8, HAWAII)
 CHIPSET(0x67B9, HAWAII)
 CHIPSET(0x67BA, HAWAII)
 CHIPSET(0x67BE, HAWAII)
+
+/* Sony PlayStation 4 (Liverpool). BONAIRE is the working radeonsi path. */
+CHIPSET(0x9920, BONAIRE)

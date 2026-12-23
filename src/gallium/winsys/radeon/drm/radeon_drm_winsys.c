@@ -254,6 +254,11 @@ static bool do_winsys_init(struct radeon_drm_winsys *ws)
       return false;
    }
 
+   /* The radeon kernel driver does not report a marketing name; make sure
+    * the field is not left uninitialised.
+    */
+   memset(ws->info.marketing_name, 0, sizeof(ws->info.marketing_name));
+
    switch (ws->info.family) {
    default:
    case CHIP_UNKNOWN:
@@ -318,8 +323,11 @@ static bool do_winsys_init(struct radeon_drm_winsys *ws)
       ws->info.gfx_level = EVERGREEN;
       break;
    case CHIP_CAYMAN:
-   case CHIP_ARUBA:
       ws->info.gfx_level = CAYMAN;
+      break;
+   case CHIP_ARUBA:
+      /* Experimental Liverpool path; 0x9920 currently maps to BONAIRE. */
+      ws->info.gfx_level = GFX7;
       break;
    case CHIP_TAHITI:
    case CHIP_PITCAIRN:
@@ -349,7 +357,6 @@ static bool do_winsys_init(struct radeon_drm_winsys *ws)
    case CHIP_PALM:
    case CHIP_SUMO:
    case CHIP_SUMO2:
-   case CHIP_ARUBA:
    case CHIP_KAVERI:
    case CHIP_KABINI:
       ws->info.has_dedicated_vram = false;
@@ -1025,8 +1032,11 @@ radeon_drm_winsys_create(int fd, const struct pipe_screen_config *config,
    ws->vm32.start = ws->va_start;
    ws->vm32.end = 1ull << 32;
 
-   ws->vm64.start = 1ull << 32;
-   ws->vm64.end = 1ull << 33;
+   /* Keep experimental ARUBA allocations in the 32-bit VM heap. Liverpool
+    * also faulted below 4 GiB, so this is not a complete fix.
+    */
+   ws->vm64.start = ws->info.family == CHIP_ARUBA ? 0 : 1ull << 32;
+   ws->vm64.end = ws->info.family == CHIP_ARUBA ? 0 : 1ull << 33;
 
    /* TTM aligns the BO size to the CPU page size */
    uint64_t page_size = 0;

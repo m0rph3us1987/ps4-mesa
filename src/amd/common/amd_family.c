@@ -12,6 +12,7 @@ const char *ac_get_family_name(enum radeon_family family)
 {
    switch (family) {
 #define CASE(name) case CHIP_##name: return #name
+   CASE(ARUBA);
    CASE(TAHITI);
    CASE(PITCAIRN);
    CASE(VERDE);
