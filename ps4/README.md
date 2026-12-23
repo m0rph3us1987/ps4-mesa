@@ -24,7 +24,7 @@ The tested system is FreeBSD 15.2 with LLVM 19, `meson`, `ninja`, `cmake`,
 must include its R600 backend.
 
 ```sh
-cd /root/mesa
+cd /root/ps4-mesa
 sh ps4/build-freebsd.sh
 sh ps4/install-freebsd.sh
 service lightdm restart
